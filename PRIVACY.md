@@ -14,6 +14,7 @@ When someone opens the Decision trail panel, the Decision health page or the Rov
 
 - Two site settings chosen by a Jira administrator: the number of days before open work counts as stalled, and whether shipped work needs a pull request. They are kept in Forge storage on Atlassian's platform.
 - Nothing else. The app stores no personal data and caches nothing beyond a single request.
+- Forge keeps the app's error logs, as it does for every Forge app. An error message can include a work item key or a short part of an Atlassian API error. The logs are used only to fix problems, and a site admin can turn off log access in admin.atlassian.com.
 
 ## What it sends
 
