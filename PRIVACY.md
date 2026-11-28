@@ -1,0 +1,24 @@
+# Privacy
+
+Decision trail is a Forge app for Jira and Confluence. This page says what it reads, what it keeps and what it sends.
+
+## What it reads
+
+When someone opens the Decision trail panel, the Decision health page or the Rovo agent, the app reads, as that person and only within their own permissions:
+
+- Jira work items (summary, status) and their remote links;
+- Confluence page bodies in the space or pages being checked;
+- Teamwork Graph data: the creator and owners of those pages, and pull requests linked to those work items.
+
+## What it keeps
+
+- Two site settings chosen by a Jira administrator: the number of days before open work counts as stalled, and whether shipped work needs a pull request. They are kept in Forge storage on Atlassian's platform.
+- Nothing else. The app stores no personal data and caches nothing beyond a single request.
+
+## What it sends
+
+Nothing leaves Atlassian's platform. The app declares no external network access and makes no calls to AI services. Verdicts come from fixed rules in the code.
+
+## Contact
+
+Questions or problems: open an issue at https://github.com/debrup-mondal-aiincorg/decisiontrail/issues

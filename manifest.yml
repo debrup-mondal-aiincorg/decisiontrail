@@ -1,0 +1,118 @@
+modules:
+  rovo:agent:
+    - key: decision-trail-agent
+      name: Decision trail
+      description: Shows why a piece of work exists by tracing it back to the Confluence decision behind it, and finds decisions nobody acted on.
+      prompt: >
+        You help teams see whether their decisions were acted on.
+
+        When the user asks why a Jira work item exists, what was decided about it,
+        or who decided it, run get-decision-trail with the work item key.
+
+        When the user asks which decisions were never acted on, are stalled, or
+        need attention in a Confluence space, run get-decisions-needing-attention
+        with the space key.
+
+        Report the action's result faithfully. For each numbered decision, lead
+        with its status label (UNFOLLOWED, STALLED, IN PROGRESS, SHIPPED WITHOUT
+        CODE, SHIPPED) and then the text of its "Decision:" line, word for word.
+        Never replace the decision text with the page title; the page goes after
+        it as a link. Keep dates, names, work items and reasons exactly as
+        returned. Do not add decisions, people or work items that the result does
+        not contain. If the result says permission is needed, tell the user
+        exactly what it says.
+
+        If the user does not give a work item key or a space key, ask for it.
+      conversationStarters:
+        - Which decisions in space PAY need attention?
+        - Why does PAY-3 exist?
+      actions:
+        - get-decision-trail
+        - get-decisions-needing-attention
+  action:
+    - key: get-decision-trail
+      name: Get the decision trail for a work item
+      function: trail-action
+      actionVerb: GET
+      description: Returns the Confluence decisions behind a Jira work item, who made
+        them and when, the linked work items with their status and pull requests, and
+        whether each decision was followed through.
+      inputs:
+        workItemKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example PAY-3.
+    - key: get-decisions-needing-attention
+      name: Find decisions that need attention
+      function: attention-action
+      actionVerb: GET
+      description: Lists the decisions in a Confluence space that were never acted on,
+        have stalled, or shipped without code, with the reasons.
+      inputs:
+        spaceKey:
+          title: Space key
+          type: string
+          required: true
+          description: The Confluence space key, for example PAY.
+  rovo:mcp:
+    - key: decision-trail-mcp
+      name: Decision trail
+      tools:
+        - get-decision-trail
+        - get-decisions-needing-attention
+  jira:issuePanel:
+    - key: decision-trail-panel
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Decision trail
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  confluence:spacePage:
+    - key: decision-health-page
+      resource: space
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Decision health
+      route: decision-health
+  jira:adminPage:
+    - key: decision-trail-settings
+      resource: admin
+      resolver:
+        function: admin-resolver
+      render: native
+      title: Decision trail
+  function:
+    - key: trail-action
+      handler: actions.getDecisionTrail
+    - key: attention-action
+      handler: actions.getDecisionsNeedingAttention
+    - key: panel-resolver
+      handler: resolvers.handler
+    - key: admin-resolver
+      handler: adminresolver.handler
+resources:
+  - key: panel
+    path: src/frontend/index.jsx
+  - key: space
+    path: src/frontend/space.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:page:confluence
+    - read:space:confluence
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/c5a37d28-e149-431e-afa1-0eb5d3758ac7
